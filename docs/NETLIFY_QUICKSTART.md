@@ -2,91 +2,57 @@
 
 Last reviewed: 2026-07-15
 
-This is the fastest safe path for a working Netlify preview. Keep all values in
-GitHub, Netlify, Supabase, Razorpay, Groq, or NVIDIA controls. Never commit an
-environment file or paste a secret into source, chat, screenshots, or logs.
+This is the simplest safe route for the prelaunch demonstration. The `main`
+branch may use `APP_ENV=preview` with Razorpay test credentials. The same build
+automatically applies the stricter production gate when `APP_ENV=production`.
+Do not connect `goabrooj.in` or accept real payments during this preview stage.
 
-## 1. Push the repository to GitHub
+## 1. Push `main` to GitHub
 
-Create a private empty GitHub repository, then run these commands from the
-GoAbrooj repository. Replace only the GitHub URL.
+Run these commands from `D:\GoAbrooj`:
 
 ```powershell
+git config --global --add safe.directory D:/GoAbrooj
 git check-ignore apps/web/.env.local
 git add .
 git status --short
 git commit -m "Prepare GoAbrooj Netlify preview"
 git branch -M main
-git remote add origin https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY.git
+git remote get-url origin
 git push -u origin main
 ```
 
-`git check-ignore` must print `apps/web/.env.local`. In the staged file list,
-the only environment template allowed is `.env.example`. Run
-`pnpm security:secrets` before pushing.
+`git check-ignore` must print `apps/web/.env.local`. If `origin` is missing, run
+`git remote add origin https://github.com/SyedHussain09/GoAbrooj.git` once. If it
+is wrong, run `git remote set-url origin https://github.com/SyedHussain09/GoAbrooj.git`.
 
-## 2. Import into Netlify
+## 2. Import `main` into Netlify
 
-1. Select **Add new project**, **Import an existing project**, then GitHub.
-2. Choose the private repository.
-3. Keep the base directory empty because this is a monorepo rooted at the
-   repository.
-4. Netlify reads `netlify.toml`. Do not replace its build or publish settings.
-5. The configured Node runtime is 24.18.0 and Next.js skew protection is on.
+1. Select **Add new project**, **Import an existing project**, then **GitHub**.
+2. Choose **SyedHussain09/GoAbrooj** and keep the production branch as `main`.
+3. Keep the base directory empty.
+4. Do not replace the build command or publish directory. Netlify reads them
+   from `netlify.toml`.
+5. Open **Site configuration > Environment variables** and add the variables
+   below for the production deploy context. They are preview values even though
+   Netlify calls the main branch its production context.
 
-The `main` production context intentionally runs `pnpm build:production`. It
-will refuse a live release until the production approvals and live Razorpay
-configuration are complete. A blocked first `main` build still links the
-Netlify project to GitHub.
+## 3. Add preview variables
 
-For an immediate demonstration, enable branch deploys for a branch named
-`preview`, set the preview variables below for **Branch deploys** and **Deploy
-Previews** only, then push the branch:
-
-```powershell
-git switch -c preview
-git push -u origin preview
-```
-
-Use the resulting `preview--YOUR_SITE.netlify.app` URL. Preview mode emits
-`noindex, nofollow` metadata and a disallow-all robots policy so Google does not
-index the temporary hostname.
-
-## 3. Variables for the working preview
-
-Set these non-secret values for **Branch deploys** and **Deploy Previews**:
+Enter these safe, non-secret values directly:
 
 ```text
 APP_ENV=preview
 NEXT_PUBLIC_APP_NAME=GoAbrooj
-NEXT_PUBLIC_APP_URL=https://preview--YOUR_SITE.netlify.app
+NEXT_PUBLIC_APP_URL=https://YOUR-SITE-NAME.netlify.app
 APP_DEFAULT_COUNTRY=IN
 APP_DEFAULT_CURRENCY=INR
 BUDGET_MODE=free
-GOOGLE_OAUTH_ENABLED=false
-SOURCE_REFRESH_ENABLED=false
-RAG_ENABLED=false
-OBSERVABILITY_ENABLED=false
 LOG_LEVEL=info
-MAX_UPLOAD_BYTES=10485760
-UPLOADS_ENABLED=true
-```
-
-Add these Supabase values. The publishable values may reach the browser; the
-secret key must be marked sensitive and server-side:
-
-```text
-NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-SUPABASE_SECRET_KEY
-```
-
-Add these values for the Career Desk:
-
-```text
+SUPABASE_HEALTH_TIMEOUT_MS=3000
+GOOGLE_OAUTH_ENABLED=false
 AI_ENABLED=true
 AI_PRIMARY_PROVIDER=groq
-AI_FALLBACK_PROVIDERS=
 AI_DAILY_BUDGET_USD=1
 AI_DAILY_REQUEST_LIMIT=100
 AI_USER_DAILY_REQUEST_LIMIT=20
@@ -98,76 +64,46 @@ AI_MAX_OUTPUT_TOKENS=512
 AI_ALLOWED_TASKS=classify,extract,answer,roadmap,embedding,rerank
 AI_ALLOW_SENSITIVE_DOCUMENTS=false
 GROQ_ENABLED=true
-GROQ_API_KEY
 GROQ_BASE_URL=https://api.groq.com/openai/v1
 GROQ_PRIMARY_MODEL=openai/gpt-oss-20b
 GROQ_FAST_MODEL=openai/gpt-oss-20b
 GROQ_INPUT_USD_PER_MILLION=0.075
 GROQ_OUTPUT_USD_PER_MILLION=0.30
-```
-
-NVIDIA is optional while `RAG_ENABLED=false`. To preserve the verified
-embedding configuration, add:
-
-```text
 NVIDIA_ENABLED=false
-NVIDIA_API_KEY
 NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
 NVIDIA_EMBEDDING_MODEL=nvidia/llama-nemotron-embed-1b-v2
 NVIDIA_EMBEDDING_DIMENSIONS=2048
 NVIDIA_EMBEDDING_MAX_BATCH_SIZE=16
-```
-
-Add the existing Razorpay **test-mode** values for preview only:
-
-```text
+RAG_ENABLED=false
+RAG_TOP_K=8
+RAG_RERANK_TOP_K=4
 RAZORPAY_MODE=test
-NEXT_PUBLIC_RAZORPAY_KEY_ID
-RAZORPAY_KEY_SECRET
-RAZORPAY_WEBHOOK_SECRET
-RAZORPAY_WEEKLY_PLAN_ID
-RAZORPAY_MONTHLY_PLAN_ID
-RAZORPAY_WEEKLY_TOTAL_COUNT
-RAZORPAY_MONTHLY_TOTAL_COUNT
 RAZORPAY_API_TIMEOUT_MS=10000
 BILLING_RECONCILIATION_ENABLED=false
-TRIAL_DURATION_DAYS=3
+BILLING_RECONCILIATION_BATCH_SIZE=20
+BILLING_RECONCILIATION_STALE_MINUTES=360
+TRIAL_DURATION_DAYS=0
 TRIAL_REQUIRES_MANDATE=false
+UPLOADS_ENABLED=true
+MAX_UPLOAD_BYTES=10485760
+SOURCE_REFRESH_ENABLED=false
+COUPON_HUSSAINAROOJ_ENABLED=false
+TURNSTILE_ENABLED=false
+OBSERVABILITY_ENABLED=false
+EMAIL_PROVIDER=disabled
 ```
 
-Do not set `RAZORPAY_PREVIOUS_WEBHOOK_SECRET` unless a documented webhook-secret
-rotation is currently in progress. Do not add `SUPABASE_DB_URL` to Netlify; the
-running website does not need direct database-password access.
+Replace `YOUR-SITE-NAME` with the name Netlify gives the site.
 
-## 4. Provider callback URLs
-
-After Netlify gives the preview URL:
-
-- Supabase **Authentication > URL Configuration**: add
-  `https://preview--YOUR_SITE.netlify.app/auth/callback` to the redirect allow
-  list. Keep the current localhost callback only for local development.
-- Razorpay test-mode webhook URL:
-  `https://preview--YOUR_SITE.netlify.app/api/billing/webhooks/razorpay`.
-- Use the same test webhook secret in Razorpay and the Netlify
-  `RAZORPAY_WEBHOOK_SECRET` variable.
-
-The supported Razorpay webhook events are listed in
-`docs/PRODUCTION_SECURITY_ACTIVATION.md`.
-
-## 5. Production-only credentials and approvals
-
-Before connecting `goabrooj.in` or accepting money, replace preview values with
-production-context values and run the protected production build. At minimum,
-production requires:
+Copy the values for these private variables one by one from the git-ignored
+`apps/web/.env.local` file into Netlify. Mark secret values as sensitive. Never
+copy them into GitHub, source files, screenshots, or chat.
 
 ```text
-APP_ENV=production
-NEXT_PUBLIC_APP_URL=https://goabrooj.in
-APP_DEFAULT_CURRENCY=INR
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 SUPABASE_SECRET_KEY
-RAZORPAY_MODE=live
+GROQ_API_KEY
 NEXT_PUBLIC_RAZORPAY_KEY_ID
 RAZORPAY_KEY_SECRET
 RAZORPAY_WEBHOOK_SECRET
@@ -175,25 +111,27 @@ RAZORPAY_WEEKLY_PLAN_ID
 RAZORPAY_MONTHLY_PLAN_ID
 RAZORPAY_WEEKLY_TOTAL_COUNT
 RAZORPAY_MONTHLY_TOTAL_COUNT
-BILLING_RECONCILIATION_ENABLED=true
-OBSERVABILITY_ENABLED=true
-SENTRY_DSN
-PRODUCTION_SECRETS_ROTATED_AT=YYYY-MM-DD
-PRODUCTION_COUNTRY_PACKS_APPROVED=true
-PRODUCTION_LEGAL_APPROVED=true
-PRODUCTION_PAYMENTS_APPROVED=true
-PRODUCTION_SECURITY_APPROVED=true
-PRODUCTION_OPERATIONS_APPROVED=true
 ```
 
-The Razorpay key must begin with `rzp_live_`, live plan IDs must be created in
-live mode, and every secret previously disclosed must be rotated first. Set an
-approval flag only after its owner records dated evidence. AI, uploads, and the
-source pipeline each have a separate approval flag when enabled.
+`NVIDIA_API_KEY` is optional while NVIDIA and RAG are disabled. Do not add
+`SUPABASE_DB_URL` to Netlify. Do not add a previous Razorpay webhook secret
+unless a documented rotation is in progress.
 
-## 6. Final checks
+## 4. Deploy and add callback URLs
 
-For preview, open:
+Trigger **Deploy site**. After the deployment succeeds, configure:
+
+- Supabase **Authentication > URL Configuration > Redirect URLs**:
+  `https://YOUR-SITE-NAME.netlify.app/auth/callback`
+- Razorpay **test-mode** webhook:
+  `https://YOUR-SITE-NAME.netlify.app/api/billing/webhooks/razorpay`
+
+Use the same webhook secret in Razorpay and Netlify, then trigger one more
+Netlify deployment.
+
+## 5. Check the preview
+
+Open these pages on the Netlify URL:
 
 - `/api/health?ready=1`
 - `/auth/sign-in`
@@ -202,7 +140,13 @@ For preview, open:
 - `/app/assistant`
 - `/pricing`
 
-For production, also set the Supabase Site URL to `https://goabrooj.in`, add
-`https://goabrooj.in/auth/callback`, configure custom SMTP, add the live
-Razorpay webhook, pass `pnpm build:production`, and only then connect GoDaddy
-DNS.
+Preview mode deliberately emits `noindex, nofollow` metadata and a disallow-all
+robots policy. This keeps the temporary Netlify hostname out of search results.
+
+## 6. Go live later
+
+Going live is a separate change: rotate every disclosed credential, use live
+Razorpay keys and live plan IDs, configure SMTP and monitoring, complete the
+named legal/security/payment approvals, change `APP_ENV` to `production`, set
+`NEXT_PUBLIC_APP_URL=https://goabrooj.in`, and then connect DNS. The production
+configuration gate will refuse the release until those controls are present.

@@ -22,11 +22,13 @@ Use separate Supabase and Netlify projects for preview/staging and production. P
 7. Enable scheduled ingestion only after a source is human-approved for `approved_fetch`, the new schema is live, storage retention is configured, and alerting is verified.
 8. Enable payments, uploads, or AI independently only after their specific launch gates pass.
 
-The Netlify production context runs `pnpm build:production`. That command fails
-closed unless the production origin, live Razorpay separation, reconciliation,
-monitoring, recent secret rotation, and named approval flags are present. Deploy
-previews continue to use the normal test-safe build. Never set an approval flag
-until its owner has linked dated evidence in `docs/LAUNCH_CHECKLIST.md`.
+The Netlify production context runs `pnpm build:netlify`. With
+`APP_ENV=preview`, that command permits only an HTTPS `netlify.app` origin and
+rejects live Razorpay configuration. With `APP_ENV=production`, it delegates to
+the full production gate and fails closed unless the production origin, live
+Razorpay separation, reconciliation, monitoring, recent secret rotation, and
+named approval flags are present. Never set an approval flag until its owner
+has linked dated evidence in `docs/LAUNCH_CHECKLIST.md`.
 
 For AI, start from the low-cost values in `.env.example`, enter `GROQ_API_KEY` and `NVIDIA_API_KEY` directly in the environment secret store, and keep every key server-only. Enable Groq text and RAG only in a non-production environment first; optional NVIDIA text routing remains off unless separately priced and approved. OpenRouter and Gemini are not supported. Run `pnpm integrations:verify:ai`, task evaluations, red-team/privacy review, and rollback testing before production. See [AI runbook](AI_RUNBOOK.md).
 

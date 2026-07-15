@@ -87,14 +87,11 @@ async function main() {
       throw new Error("Profile RLS exposed another user's row.");
     }
 
-    const preferenceUpdate = await owner.client.rpc(
-      "update_user_preferences",
-      {
-        p_reduced_motion: true,
-        p_email_service_messages: false,
-        p_email_marketing: true,
-      },
-    );
+    const preferenceUpdate = await owner.client.rpc("update_user_preferences", {
+      p_reduced_motion: true,
+      p_email_service_messages: false,
+      p_email_marketing: true,
+    });
     assertNoError(preferenceUpdate.error, "update private preferences");
     const preferences = await owner.client
       .from("user_preferences")

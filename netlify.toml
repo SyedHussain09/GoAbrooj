@@ -8,7 +8,7 @@
   NETLIFY_NEXT_SKEW_PROTECTION = "true"
 
 [context.production]
-  command = "pnpm build:production"
+  command = "pnpm build:netlify"
 
 [functions]
   node_bundler = "esbuild"

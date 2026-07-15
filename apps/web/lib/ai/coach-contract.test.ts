@@ -38,9 +38,9 @@ describe("career coach contract", () => {
     ]);
     expect(actions).toBeInstanceOf(Array);
     expect(actions).toHaveLength(5);
-    expect(
-      (actions as string[]).every((action) => action.length <= 240),
-    ).toBe(true);
+    expect((actions as string[]).every((action) => action.length <= 240)).toBe(
+      true,
+    );
   });
 
   it("routes high-risk questions away from general coaching", () => {

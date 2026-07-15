@@ -34,6 +34,7 @@
     "integrations:test:product-browser": "node apps/web/e2e/live-product-browser.mjs",
     "country-packs:validate": "node scripts/validate-country-packs.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm security:secrets && pnpm security:boundaries && pnpm country-packs:validate && pnpm build",
+    "build:netlify": "node scripts/check-netlify-build-context.mjs && pnpm build",
     "build:production": "pnpm security:production-config && pnpm build",
     "db:types": "supabase gen types typescript --local > packages/database/src/database.generated.ts",
     "db:test": "supabase test db",
