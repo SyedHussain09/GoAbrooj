@@ -1,0 +1,51 @@
+# Dependencies and build outputs
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+*.tsbuildinfo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# Netlify local state
+.netlify/
+
+# Python / ML local state
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+ml/artifacts/candidate/
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# Logs and local exports
+*.log
+*.local
+exports/
+

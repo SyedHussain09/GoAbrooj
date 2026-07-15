@@ -1,0 +1,13 @@
+{
+  "name": "@goabrooj/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@goabrooj/shared": "workspace:*",
+    "zod": "4.4.3"
+  }
+}

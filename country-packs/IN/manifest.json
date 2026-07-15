@@ -1,0 +1,46 @@
+{
+  "$schema": "../schema.json",
+  "schemaVersion": "1.0.0",
+  "countryCode": "IN",
+  "countryName": "India",
+  "status": "in_validation",
+  "publicationGate": {
+    "legalReviewApproved": false,
+    "sourceCoverageApproved": false,
+    "freshnessApproved": false,
+    "evaluationApproved": false,
+    "namedApprover": null
+  },
+  "jurisdictions": [{ "code": "IN", "name": "India", "level": "country" }],
+  "sources": [
+    {
+      "registryId": "13000000-0000-4000-8000-000000000001",
+      "authority": "National Career Service",
+      "title": "National Career Service",
+      "url": "https://www.ncs.gov.in/",
+      "tier": "B",
+      "status": "pending_content_review",
+      "collectionMode": "link_only",
+      "licenceStatus": "No reusable public API or content licence has been approved.",
+      "lastCheckedAt": "2026-07-14T00:00:00Z",
+      "permittedUse": "Official-link referral only until written terms review is approved."
+    },
+    {
+      "registryId": "13000000-0000-4000-8000-000000000002",
+      "authority": "Ministry of External Affairs",
+      "title": "Issues of intending emigrants",
+      "url": "https://www.mea.gov.in/issues-of-intending-emigrants.htm",
+      "tier": "A",
+      "status": "pending_content_review",
+      "collectionMode": "link_only",
+      "licenceStatus": "Reproduction permission has not been approved for the product.",
+      "lastCheckedAt": "2026-07-14T00:00:00Z",
+      "permittedUse": "Official-link referral only; no copied policy claims are published."
+    }
+  ],
+  "limitations": [
+    "No India occupation, wage, course, emigration, or eligibility fact is published yet.",
+    "State-level labour and education rules are not covered by this validation-stage pack.",
+    "The pack must not produce personalized legal or immigration conclusions."
+  ]
+}

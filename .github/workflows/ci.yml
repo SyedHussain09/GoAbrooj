@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  NODE_VERSION: "24.18.0"
+  PNPM_VERSION: "11.13.0"
+
+jobs:
+  application:
+    name: Lint, typecheck, test, build, and browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          check-latest: false
+
+      - name: Activate the pinned pnpm release with Corepack
+        shell: bash
+        run: |
+          corepack enable
+          corepack prepare "pnpm@${PNPM_VERSION}" --activate
+          test "$(pnpm --version)" = "${PNPM_VERSION}"
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test:unit
+
+      - name: Enforce server and client boundaries
+        run: pnpm security:boundaries
+
+      - name: Validate fail-closed country packs
+        run: pnpm country-packs:validate
+
+      - name: Audit dependencies for high-severity advisories
+        run: pnpm security:audit
+
+      - name: Build production application
+        run: pnpm build
+
+      - name: Install Chromium and system dependencies
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run public-page and accessibility browser tests
+        run: pnpm test:e2e
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Scan for exposed credentials
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_VERSION: "8.30.1"
+
+  database:
+    name: Supabase lint and pgTAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Detect Docker
+        id: docker
+        shell: bash
+        run: |
+          if docker info >/dev/null 2>&1; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain skipped local database checks
+        if: steps.docker.outputs.available != 'true'
+        run: echo "::warning::Docker is unavailable; Supabase local lint and pgTAP checks were not run."
+
+      - name: Set up the pinned Supabase CLI
+        if: steps.docker.outputs.available == 'true'
+        uses: supabase/setup-cli@v2
+        with:
+          version: 2.101.0
+          github-token: ${{ github.token }}
+
+      - name: Start local Supabase
+        if: steps.docker.outputs.available == 'true'
+        run: supabase start
+
+      - name: Lint database schema
+        if: steps.docker.outputs.available == 'true'
+        run: supabase db lint --level error
+
+      - name: Run pgTAP database tests
+        if: steps.docker.outputs.available == 'true'
+        run: supabase test db
+
+      - name: Stop local Supabase
+        if: always() && steps.docker.outputs.available == 'true'
+        continue-on-error: true
+        run: supabase stop --no-backup

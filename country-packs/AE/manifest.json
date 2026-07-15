@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema.json",
+  "schemaVersion": "1.0.0",
+  "countryCode": "AE",
+  "countryName": "United Arab Emirates",
+  "status": "in_validation",
+  "publicationGate": {
+    "legalReviewApproved": false,
+    "sourceCoverageApproved": false,
+    "freshnessApproved": false,
+    "evaluationApproved": false,
+    "namedApprover": null
+  },
+  "jurisdictions": [
+    { "code": "AE", "name": "United Arab Emirates", "level": "country" }
+  ],
+  "sources": [
+    {
+      "registryId": "13000000-0000-4000-8000-000000000003",
+      "authority": "Ministry of Human Resources and Emiratisation",
+      "title": "MOHRE official portal",
+      "url": "https://www.mohre.gov.ae/en/",
+      "tier": "A",
+      "status": "pending_content_review",
+      "collectionMode": "link_only",
+      "licenceStatus": "Only explicitly published MOHRE open-data datasets may be reusable with attribution; this portal page is excluded.",
+      "lastCheckedAt": "2026-07-14T00:00:00Z",
+      "permittedUse": "Official-link referral until a specific open dataset and its scope are approved."
+    },
+    {
+      "registryId": "13000000-0000-4000-8000-000000000004",
+      "authority": "UAE Government",
+      "title": "Tips to avoid labour and visa fraud",
+      "url": "https://u.ae/en/information-and-services/visa-and-emirates-id/tips-to-avoid-labour-and-visa-fraud",
+      "tier": "A",
+      "status": "pending_content_review",
+      "collectionMode": "link_only",
+      "licenceStatus": "Reference-only pending content and reuse review.",
+      "lastCheckedAt": "2026-07-14T00:00:00Z",
+      "permittedUse": "Official-link referral only; do not reproduce or paraphrase as a verified product claim."
+    }
+  ],
+  "limitations": [
+    "No UAE occupation, wage, course, visa, or eligibility fact is published yet.",
+    "Emirate, free-zone, and occupation-specific rules are not covered by this validation-stage pack.",
+    "The pack must not collapse federal, emirate, and free-zone rules into one legal pathway."
+  ]
+}

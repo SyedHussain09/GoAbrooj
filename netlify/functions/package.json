@@ -1,0 +1,12 @@
+{
+  "name": "@goabrooj/netlify-functions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@goabrooj/payments": "workspace:*",
+    "@goabrooj/security": "workspace:*",
+    "@netlify/functions": "5.3.0",
+    "@supabase/supabase-js": "2.110.5"
+  }
+}

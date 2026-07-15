@@ -1,0 +1,23 @@
+title = "GoAbrooj secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "goabrooj-server-secret-in-public-env"
+description = "Server-only secret assigned to a NEXT_PUBLIC variable"
+regex = '''NEXT_PUBLIC_[A-Z0-9_]*(SECRET|PRIVATE|SERVICE_ROLE|DB_URL|API_KEY)[A-Z0-9_]*\s*=\s*[^\s#]+'''
+keywords = ["NEXT_PUBLIC_"]
+
+[allowlist]
+description = "Template names and generated fixtures that contain no values"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)tests?/fixtures/''',
+  '''(^|/)docs?/'''
+]
+regexTarget = "match"
+regexes = [
+  '''^[A-Z][A-Z0-9_]*=$'''
+]
+
